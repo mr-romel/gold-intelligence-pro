@@ -33,6 +33,11 @@ jobs:
         uses: android-actions/setup-android@v3
       - name: Install Android build tools
         run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Validate application scripts
+        run: |
+          node --check app.js
+          node --check scripts/generate-market-report.mjs
+          python -m json.tool manifest.webmanifest > /dev/null
       - name: Build debug APK
         run: |
           gradle --no-daemon assembleDebug
