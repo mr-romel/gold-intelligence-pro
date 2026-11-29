@@ -2,7 +2,7 @@ const fs=require('node:fs');
 const html=fs.readFileSync('index.html','utf8');
 const js=fs.readFileSync('app.js','utf8');
 const htmlIds=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
-const refs=new Set([...js.matchAll(/\$\\('([^']+)'\\)/g)].map(m=>m[1]));
+const refs=new Set([...js.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1]));
 const missing=[...refs].filter(id=>!htmlIds.has(id));
 if(missing.length){console.error('Missing HTML element IDs:',missing.join(', '));process.exit(1);}
 const requiredTabs=['home','technical','trade','portfolio','alerts','settings'];
