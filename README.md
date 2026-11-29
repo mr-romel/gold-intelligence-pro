@@ -39,3 +39,10 @@ https://mr-romel.github.io/gold-intelligence-pro/
 
 ## التحقق
 GitHub Actions يفحص صياغة JavaScript وصحة JSON لملف manifest.
+
+
+## تطبيق أندرويد
+- يوجد غلاف أندرويد أصلي خفيف داخل مجلد `app/`.
+- لبناء APK مجاني: افتح GitHub Actions وشغّل `Build Android APK` ثم نزّل ملف APK من Artifacts.
+- تفاصيل البناء والتثبيت في `ANDROID.md`.
+- APK التجريبي Debug للتثبيت اليدوي؛ لا يتطلب اشتراكًا أو خدمة مدفوعة.
