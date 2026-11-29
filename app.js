@@ -3,20 +3,41 @@ const $=id=>document.getElementById(id);
 const safeText=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const put=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-const money=n=>Number.isFinite(Number(n))?new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(Number(n))+' ج.م':'—';
+const money=n=>(n===null||n===undefined||n==='')?'—':Number.isFinite(Number(n))?new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(Number(n))+' ج.م':'—';
 const usd=n=>Number.isFinite(Number(n))?'$'+new Intl.NumberFormat('en-US',{maximumFractionDigits:2}).format(Number(n)):'—';
 const fmt=n=>new Intl.NumberFormat('ar-EG',{maximumFractionDigits:2}).format(Number(n)||0);
 const stamp=d=>d?new Date(d).toLocaleString('ar-EG',{dateStyle:'short',timeStyle:'short'}):'غير متاح';
 const day=()=>new Date().toISOString().slice(0,10);
 const karats=[24,21,18],purity={24:1,21:.875,18:.75};
-let settings=get('gip3-settings',{capital:100000,premium:0,spread:0.5,refresh:1});
+let settings=get('gip3-settings',{capital:0,premium:0,spread:0.5,refresh:1});
 let market=get('gip3-market',null),history=get('gip3-history',[]),intraday=get('gip3-intraday',[]),trades=get('gip3-trades',[]),alerts=get('gip3-alerts',[]),localQuote=get('gip3-local',null);
 let historyBusy=false,refreshTimer=null,lastFetch=0;
+// ترحيل بيانات الإصدارات السابقة دون حذف أي سجل قديم من الجهاز.
+if(!get('gip3-migrated',false)){
+  const oldPrices=get('gip-prices',null),oldHistory=get('gip-history',null),oldTrades=get('gip-trades',null),oldAlerts=get('gip-alerts',null);
+  if(oldPrices){
+    if(!localQuote&&Number(oldPrices.s21)>0&&Number(oldPrices.b21)>0){
+      localQuote={sell:Number(oldPrices.s21),buy:Number(oldPrices.b21),source:oldPrices.source||'بيانات النسخة السابقة',updated:oldPrices.updated||new Date().toISOString()};
+      put('gip3-local',localQuote);
+    }
+    put('gip3-legacy-prices',oldPrices);
+  }
+  if(Array.isArray(oldHistory)&&!localStorage.getItem('gip3-legacy-history'))put('gip3-legacy-history',oldHistory);
+  if(Array.isArray(oldTrades)&&!localStorage.getItem('gip3-trades')){
+    trades=oldTrades.map((t,i)=>({...t,id:Number(t.id)||Date.now()+i,side:t.side||t.type||'buy',karat:Number(t.karat)||21,grams:Number(t.grams)||0,price:Number(t.price)||0,fees:Number(t.fees)||0,total:Number(t.total)||((Number(t.grams)||0)*(Number(t.price)||0)+(t.type==='buy'?Number(t.fees)||0:-(Number(t.fees)||0))),date:t.date||new Date(Number(t.id)||Date.now()).toISOString()}));
+    put('gip3-trades',trades);
+  }
+  if(Array.isArray(oldAlerts)&&!localStorage.getItem('gip3-alerts')){
+    alerts=oldAlerts.map(a=>({...a,karat:Number(a.karat)||21,type:a.type||(Number(a.karat)===21?(a.side==='buy'?'localBuy':'localSell'):'theory'),condition:a.condition||'below',target:Number(a.target)||0,active:a.active!==false,fired:false}));
+    put('gip3-alerts',alerts);
+  }
+  put('gip3-migrated',true);
+}
 function toast(s){const el=$('toast');el.textContent=s;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3000)}
 function activate(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id))}
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>activate(b.dataset.tab)));
 function theoretical(karat,spot=market?.spot_usd_oz,fx=market?.fx_rate){if(!(spot>0&&fx>0))return null;return spot*fx/31.1034768*purity[karat]*(1+(Number(settings.premium)||0)/100)}
-function referencePrice(karat,type){if(type==='localBuy'&&localQuote?.buy>0&&karat===21)return localQuote.buy;if(type==='localSell'&&localQuote?.sell>0&&karat===21)return localQuote.sell;return theoretical(karat)}
+function referencePrice(karat,type){if(type==='localBuy'&&localQuote?.buy>0&&karat===21)return localQuote.buy;if(type==='localSell'&&localQuote?.sell>0&&karat===21)return localQuote.sell;const base=theoretical(karat);if(base===null)return null;if(type==='localBuy')return base*(1-(Number(settings.spread)||0)/100);if(type==='localSell')return base*(1+(Number(settings.spread)||0)/100);return base}
 async function fetchJson(url,timeout=12000){const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),timeout);try{const r=await fetch(url,{cache:'no-store',signal:controller.signal,headers:{Accept:'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}}
 function setConnection(label,kind){$('connection').textContent=label;$('connection').className='connection '+(kind||'')}
 function renderMarket(){if(!market){$('marketCards').innerHTML='<div class="empty">لا توجد بيانات سوق محفوظة. حاول التحديث.</div>';$('theoryCards').innerHTML='<div class="empty">السعر النظري غير متاح.</div>';return}
