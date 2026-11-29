@@ -19,3 +19,5 @@ jobs:
         run: node --check app.js
       - name: Validate web manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifest JSON is valid')"
+      - name: Validate app DOM contract
+        run: node scripts/validate-app.cjs
