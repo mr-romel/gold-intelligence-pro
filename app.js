@@ -2,35 +2,64 @@
 const $=id=>document.getElementById(id),KEY='gold-desk-v2';
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
 const purity={24:1,21:.875,18:.75,14:.5833},bars=[1,2.5,5,10,20,31.1035,50,100,250,500,1000],barNames=['1g','2.5g','5g','10g','20g','1 oz','50g','100g','250g','500g','1kg'];
-let market=null,history=[],alerts=read(KEY+'-alerts',[]),trades=read(KEY+'-trades',[]),lang=read(KEY+'-lang','ar'),busy=false;
+let market=null,localFeed=null,localFeedAt=0,localFeedBusy=false,history=[],alerts=read(KEY+'-alerts',[]),trades=read(KEY+'-trades',[]),lang=read(KEY+'-lang','ar'),busy=false;
 const tr=(ar,en)=>lang==='ar'?ar:en,fmt=n=>new Intl.NumberFormat(lang==='ar'?'ar-EG':'en-US',{maximumFractionDigits:2}).format(n),cash=n=>fmt(n)+' EGP';
 const spot=()=>Number(market?.xau?.price)>0?Number(market.xau.price):Number(market?.spot_usd_oz)*Number(market?.fx_rate)/31.1034768;
 const current=()=>{let stamp=Date.parse(market?.price_as_of||market?.data_state?.as_of||market?.updated_at||'');return spot()>0&&!market?.stale&&market?.data_state?.status!=='unavailable'&&Number.isFinite(stamp)&&Date.now()-stamp<600000;};
 function products(){return [...Object.keys(purity).map(k=>({id:'k'+k,name:tr('عيار '+k,'Karat '+k),karat:+k,grams:1,price:(+k===21&&Number(market?.karat21_price)>0?Number(market.karat21_price):spot()*purity[k])})),...bars.map((g,i)=>({id:'b'+i,name:tr('سبيكة '+barNames[i],'Bar '+barNames[i]),karat:24,grams:g,price:spot()*g}))]}
+function findLocalAssets(){
+ const assets=Array.isArray(localFeed?.assets)?localFeed.assets:[];
+ const gold=assets.find(x=>/gold.*21|21.*gold/i.test(String(x.slug||x.id)))||assets.find(x=>/gold.*24|24.*gold/i.test(String(x.slug||x.id)))||assets.find(x=>/gold/i.test(String(x.slug||x.id)));
+ const usd=assets.find(x=>x.slug==='us-dollar'||x.id==='USD-EGP');
+ return{gold,usd};
+}
+function bestLocalBuy(asset){const n=Number(asset?.directions?.buy?.best?.value);return n>0?n:Number(asset?.sellers?.map(x=>Number(x.sell)).filter(x=>x>0).sort((a,b)=>a-b)[0])||0}
+function seriesChange(asset,keys){
+ const rows=(Array.isArray(asset?.series)?asset.series:[]).map(x=>({date:x.date,value:keys.map(k=>Number(x?.[k])).find(v=>v>0)})).filter(x=>x.value>0).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+ if(rows.length<2)return null;
+ const n=Math.min(7,rows.length-1),first=rows[rows.length-1-n].value,last=rows.at(-1).value;
+ return{pct:(last/first-1)*100,days:n,count:rows.length};
+}
 function renderDecision(){
- const fresh=current(),p24=spot();
+ const fresh=current(),p24=spot(),{gold,usd}=findLocalAssets();
+ const localFresh=!!gold&&gold.freshness?.state==='fresh'&&!gold.freshness?.stale&&(!gold.observedAt||Date.now()-Date.parse(gold.observedAt)<3*3600000);
+ const localPrice=bestLocalBuy(gold),globalRef=Number(gold?.global?.value)||0;
+ const localTrend=seriesChange(gold,['sellLo','sellHi','benchSell']);
+ const fxTrend=seriesChange(usd,['global','sellLo','sellHi']);
+ const globalVals=history.map(x=>Number(x.c)).filter(v=>v>0);
+ const globalTrend=globalVals.length>=2?{pct:(globalVals.at(-1)/globalVals[Math.max(0,globalVals.length-1-Math.min(7,globalVals.length-1))]-1)*100,days:Math.min(7,globalVals.length-1)}:null;
+ const localVerdict=gold?.directions?.buy?.verdict||'calibrating';
  $('decisionPrice24').textContent=fresh?cash(p24):'—';
  $('decisionPrice21').textContent=fresh?cash(Number(market?.karat21_price)>0?Number(market.karat21_price):p24*purity[21]):'—';
  $('decisionSpot').textContent=fresh&&Number(market?.spot_usd_oz)>0?fmt(market.spot_usd_oz)+' USD':'—';
- $('decisionFreshness').textContent=fresh?tr('بيانات حديثة','Fresh data'):tr('السعر قديم أو غير متاح','Stale / unavailable');
- $('decisionFreshness').className='decision-status '+(fresh?'fresh':'stale');
+ const localEl=$('decisionLocalPrice');if(localEl)localEl.textContent=localFresh&&localPrice?cash(localPrice):'—';
+ $('decisionFreshness').textContent=fresh&&localFresh?tr('الأسواق محدثة','Markets updated'):tr('بيانات سوق ناقصة أو قديمة','Market data incomplete / stale');
+ $('decisionFreshness').className='decision-status '+(fresh&&localFresh?'fresh':'stale');
  $('recommendationValue').className='wait';
  $('recommendationValue').textContent=tr('انتظار ومراقبة','Wait and monitor');
- $('recommendationReason').textContent=tr('لا توجد إشارة تاريخية مؤكدة كافية لاتخاذ قرار شراء أو بيع. تجنب ضخ المبلغ كاملًا قبل اكتمال قراءة الاتجاه.','There is not enough verified historical evidence for a buy or sell signal. Avoid committing the full amount before the trend is clearer.');
- $('recommendationMeta').textContent=tr('آخر تحديث للسعر: ','Price updated: ')+(market?.updated_at?new Date(market.updated_at).toLocaleString(lang==='ar'?'ar-EG':'en-GB'):'—')+' · '+tr('مصدر التحليل: ','Analysis source: ')+(history.length?tr('الإغلاق اليومي للذهب','Daily gold closes'):tr('لا توجد بيانات تاريخية','No historical data'));
- if(!fresh)return;
- const vals=history.map(x=>Number(x.c)).filter(v=>v>0);
- if(vals.length<2)return;
- const last=vals.at(-1),lookback=Math.min(7,vals.length-1),week=(last/vals[vals.length-1-lookback]-1)*100,month=(last/vals[0]-1)*100;
+ $('recommendationReason').textContent=tr('التوصية تنتظر التحقق من السوق المحلي والأونصة العالمية وسعر الصرف معًا.','Recommendation is waiting for verified local gold, global spot and FX readings.');
+ const pctText=x=>x===null?'غير متاح':(x.pct>0?'+':'')+fmt(x.pct)+'%';
+ const detail=tr('المحلي','Local')+': '+pctText(localTrend)+' · '+tr('العالمي','Global')+': '+pctText(globalTrend)+' · USD/EGP: '+pctText(fxTrend);
+ $('recommendationMeta').textContent=tr('آخر تحديث عالمي: ','Global updated: ')+(market?.updated_at?new Date(market.updated_at).toLocaleString(lang==='ar'?'ar-EG':'en-GB'):'—')+' · '+tr('السوق المحلي: ','Local market: ')+(gold?.observedAt?new Date(gold.observedAt).toLocaleString(lang==='ar'?'ar-EG':'en-GB'):'—')+' · '+detail;
+ if(!fresh||!localFresh||!localPrice||!localTrend||!globalTrend||!fxTrend||localTrend.count<5||fxTrend.count<3)return;
  let label,reason,cls;
- if(week<=-2&&last>=Math.min(...vals.slice(-Math.min(4,vals.length)))){
-  label=tr('شراء تدريجي','Gradual buy');reason=tr('السعر منخفض '+fmt(Math.abs(week))+'% مقارنة بإغلاق '+lookback+' جلسات سابقة، وآخر إغلاق ليس عند قاع القراءات الأخيرة. يمكن الشراء على دفعات صغيرة مع الاحتفاظ بسيولة.','Price is down '+fmt(Math.abs(week))+'% versus '+lookback+' prior sessions, while the latest close is above the recent low. Consider small staged purchases while retaining cash.');cls='buy';
- }else if(week>=3){
-  label=tr('احتفاظ / تجنب مطاردة السعر','Hold / avoid chasing');reason=tr('السعر ارتفع '+fmt(week)+'% خلال '+lookback+' جلسات. لا تطارد الارتفاع؛ قيّم متوسط تكلفة مقتنياتك وانتظر تصحيحًا أو استقرارًا.','Price rose '+fmt(week)+'% over '+lookback+' sessions. Avoid chasing; review your cost basis and wait for a pullback or consolidation.');cls='hold';
- }else if(week<=-2){
-  label=tr('انتظار','Wait');reason=tr('الاتجاه هابط بنحو '+fmt(Math.abs(week))+'% خلال '+lookback+' جلسات، ولم يظهر ارتداد يؤكد الاستقرار. انتظر قبل الشراء الكبير.','Trend is down about '+fmt(Math.abs(week))+'% over '+lookback+' sessions, without a confirmed stabilization bounce. Wait before making a large purchase.');cls='wait';
+ const g=globalTrend.pct,l=localTrend.pct,x=fxTrend.pct;
+ if(localVerdict==='favorable'&&g<=1&&x<=.5&&l<=1.5){
+  label=tr('شراء تدريجي','Gradual buy');
+  reason=tr('السوق المحلي يصنف سعر الشراء اليوم بأنه مناسب مقارنة بتاريخه، مع عدم وجود صعود قوي متزامن في الأونصة أو الدولار. الشراء يكون على دفعات صغيرة وليس بكامل السيولة.','The local feed rates today’s buy price favorably versus its history, while global gold and USD/EGP are not rising sharply. Use small staged purchases, not a full allocation.');
+  cls='buy';
+ }else if(g>=2||l>=2||x>=1.5){
+  label=tr('احتفاظ / تجنب مطاردة السعر','Hold / avoid chasing');
+  reason=tr('هناك صعود ملحوظ في أحد محركات السعر: '+tr('العالمي','global')+' '+fmt(g)+'%، '+tr('المحلي','local')+' '+fmt(l)+'%، والدولار '+fmt(x)+'% خلال الفترة المقاسة. تجنب الشراء الاندفاعي وانتظر هدوء الحركة.','At least one price driver is rising materially: global '+fmt(g)+'%, local '+fmt(l)+'%, USD/EGP '+fmt(x)+'% over the measured window. Avoid chasing and wait for calmer conditions.');
+  cls='hold';
+ }else if(localVerdict==='weak'||localVerdict==='mixed'){
+  label=tr('انتظار','Wait');
+  reason=tr('تقييم السوق المحلي لا يؤيد الشراء الآن ('+localVerdict+'). راقب تراجع سعر الشراء المحلي أو تحسن التقييم قبل الدخول.','The local market assessment does not support buying now ('+localVerdict+'). Wait for a better local entry price or an improved assessment.');
+  cls='wait';
  }else{
-  label=tr('احتفاظ / شراء متدرج بحذر','Hold / cautious staged buying');reason=tr('التغير خلال '+lookback+' جلسات '+fmt(week)+'%، والتغير منذ أول قراءة متاحة '+fmt(month)+'%. الاتجاه لا يعطي إشارة قوية؛ تجنب قرارًا كبيرًا دفعة واحدة.','Change over '+lookback+' sessions is '+fmt(week)+'%, and change over available history is '+fmt(month)+'%. The trend is inconclusive; avoid a large one-off decision.');cls='hold';
+  label=tr('انتظار / شراء متدرج بحذر','Wait / cautious staged buying');
+  reason=tr('الإشارات متباينة: المحلي '+fmt(l)+'%، العالمي '+fmt(g)+'%، الدولار '+fmt(x)+'%. لا توجد أفضلية قوية مؤكدة؛ احتفظ بالسيولة وراجع القرار مع التحديث التالي.','Signals are mixed: local '+fmt(l)+'%, global '+fmt(g)+'%, USD/EGP '+fmt(x)+'%. No strong confirmed edge; retain liquidity and reassess on the next update.');
+  cls='hold';
  }
  $('recommendationValue').textContent=label;$('recommendationValue').className=cls;$('recommendationReason').textContent=reason;
 }
@@ -38,6 +67,19 @@ function drawPrices(){let p=products();$('priceGrid').innerHTML=p.map(x=>'<artic
 async function fetchJSON(url){const r=await fetch(url,{cache:'no-store',mode:'cors',headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status+' من '+new URL(url).hostname);const j=await r.json();if(j?.error)throw Error(j.error);return j?.data&&typeof j.data==='object'?j.data:j}
 async function fetchEgyptGold(){const d=await fetchJSON('https://www.zahabtoday.com/api/v1/prices');const eg=d?.countries?.eg,price24=Number(eg?.karats?.['24']?.price),price21=Number(eg?.karats?.['21']?.price);let stamp=d?.timestamp;if(typeof stamp==='number')stamp=new Date(stamp<1e12?stamp*1000:stamp).toISOString();const age=Date.now()-Date.parse(stamp||'');if(!(price24>0&&price21>0&&Number.isFinite(age)))throw Error('استجابة ذهب اليوم لا تحتوي سعرَي 21 و24 وتوقيتًا صالحًا');const live=d.is_live===true&&age>=-60000&&age<600000;return{xau:{price:price24,currency:'EGP',unit:'gram'},karat21_price:price21,spot_usd_oz:Number(d.spot_usd_per_ounce)||0,fx_rate:Number(eg.rate_per_usd)||0,updated_at:stamp,price_as_of:stamp,stale:!live,data_state:{status:live?'fresh':'stale',as_of:stamp,source:'zahabtoday.com'},source:'zahabtoday.com',fx_stale:!!eg.fx_delayed}}
 async function fetchXausGold(){let d;try{d=await fetchJSON('https://xaus.com/api/v1/spot?currency=EGP&unit=gram&compact=1')}catch(first){d=await fetchJSON('https://xaus.com/api/v1/spot?unit=gram&compact=1');const fx=Number(d?.fx_rates?.EGP);if(!(fx>0))throw Error('تعذر طلب EGP من XAUS، ولم يتوفر سعر صرف EGP في الاستجابة البديلة: '+first.message);d.xau={...(d.xau||{}),price:Number(d?.xau?.price)*fx,currency:'EGP',unit:'gram'};d.fx_rate=fx}const gram=Number(d?.xau?.price),raw=Number(d?.spot_usd_oz),fx=Number(d?.fx_rate),stamp=d?.price_as_of||d?.updated_at;if(!(gram>0)&&!(raw>0&&fx>0))throw Error(d?.error||'XAUS لم يرجع سعرًا صالحًا');if(!(gram>0))d.xau={...(d.xau||{}),price:raw*fx/31.1034768,currency:'EGP',unit:'gram'};d.source='xaus.com';d.updated_at=d.updated_at||stamp;d.price_as_of=stamp;d.stale=!!d.stale||d?.data_state?.status==='stale'||d?.data_state?.status==='unavailable';return d}
+
+async function refreshLocalMarket(force=false){
+ if(localFeedBusy||(!force&&localFeedAt&&Date.now()-localFeedAt<300000))return;
+ localFeedBusy=true;
+ try{
+  const d=await fetchJSON('https://getdaleelak.com/api/v1/feed.json?category=metals,currencies');
+  if(!Array.isArray(d.assets))throw Error('Daleelak feed has no assets array');
+  localFeed=d;localFeedAt=Date.now();save(KEY+'-local-feed',{data:d,at:localFeedAt});
+ }catch(e){
+  const cached=read(KEY+'-local-feed',null);
+  if(cached?.data){localFeed=cached.data;localFeedAt=Number(cached.at)||0}
+ }finally{localFeedBusy=false;renderDecision()}
+}
 async function refresh(){if(busy)return;busy=true;$('refreshBtn').classList.add('spinning');$('feedStatus').textContent=tr('جارٍ الاتصال بمصادر الأسعار…','Connecting to price feeds…');let primaryError='';try{try{market=await fetchEgyptGold()}catch(e){primaryError=e.message;market=await fetchXausGold()}save(KEY+'-market',market);drawPrices();$('feedStatus').textContent=current()?tr('تم تحديث الأسعار · المصدر: ','Prices updated · Source: ')+market.source:tr('وصلت بيانات قديمة؛ تم إيقاف التوصية','Stale quote received; recommendation disabled')}catch(e){market=read(KEY+'-market',null);drawPrices();const detail=(primaryError?'ذهب اليوم: '+primaryError+' | ':'')+'XAUS: '+e.message;$('feedStatus').textContent=tr('تعذر جلب السعر — ','Could not fetch price — ')+detail}finally{busy=false;$('refreshBtn').classList.remove('spinning')}}
 function drawChart(){let pts=history.filter(x=>Number(x.c)>0);if(pts.length<2){$('historyChart').innerHTML='<div class="loading">'+tr('البيانات التاريخية غير متاحة حاليًا','History unavailable')+'</div>';return}let vals=pts.map(x=>+x.c),min=Math.min(...vals),max=Math.max(...vals),range=max-min||1,w=700,h=210,xy=vals.map((v,i)=>(i/(vals.length-1)*w)+','+(h-(v-min)/range*(h-24)-12)).join(' '),change=(vals.at(-1)/vals[0]-1)*100,avg=vals.slice(-7).reduce((a,b)=>a+b,0)/Math.min(7,vals.length),prev=vals.slice(-14,-7),slope=prev.length?avg-prev.reduce((a,b)=>a+b,0)/prev.length:0,forecast=vals.at(-1)+slope;
 $('historyChart').innerHTML='<svg viewBox="0 0 700 210" role="img" aria-label="Gold price chart"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c6a35e" stop-opacity=".3"/><stop offset="1" stop-color="#c6a35e" stop-opacity="0"/></linearGradient></defs><polygon points="0,210 '+xy+' 700,210" fill="url(#fill)"/><polyline points="'+xy+'" fill="none" stroke="#c6a35e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -54,4 +96,4 @@ function calc(){let k=+$('calcKarat').value,g=+$('calcWeight').value||0,manual=+
 const translations={ar:{subtitle:'مركز متابعة الذهب في مصر',market:'السوق المصري · تحديث مباشر',hero:'قرارك في الذهب<br><em>مبني على أرقام</em>',globalSpot:'الأونصة العالمية',prices:'الأسعار',analysis:'التحليل',alerts:'التنبيهات',portfolio:'محفظتي',calculator:'الحاسبة',localPrices:'التسعير المحلي',allPrices:'أسعار الأعيرة والسبائك',disclaimer:'أسعار استرشادية محسوبة من السعر العالمي وسعر الصرف، ولا تشمل المصنعية أو الضريبة أو هامش التاجر. سعر الشراء والبيع تقديري ويمكن تعديله من الحاسبة.'},en:{subtitle:'Egypt gold market desk',market:'EGYPT MARKET · LIVE',hero:'Gold decisions<br><em>backed by data</em>',globalSpot:'Global spot / oz',prices:'Prices',analysis:'Analysis',alerts:'Alerts',portfolio:'Portfolio',calculator:'Calculator',localPrices:'LOCAL PRICING',allPrices:'Karat and bar prices',disclaimer:'Indicative prices from global spot and FX. Excludes workmanship, tax and dealer spread. Buy/sell estimates can be adjusted in Calculator.'}};
 function setLanguage(){let dict=translations[lang];document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';document.querySelectorAll('[data-i18n]').forEach(el=>{let key=el.dataset.i18n;if(dict[key])el.innerHTML=dict[key]});$('langBtn').textContent=lang==='ar'?'EN':'عربي';save(KEY+'-lang',lang);drawPrices();if(history.length)drawChart()}
 $('langBtn').onclick=()=>{lang=lang==='ar'?'en':'ar';setLanguage()};$('themeBtn').onclick=()=>{document.body.classList.toggle('dark');save(KEY+'-dark',document.body.classList.contains('dark'))};$('refreshBtn').onclick=refresh;document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));['calcKarat','calcWeight','sellMargin','buyMargin','manualGramPrice'].forEach(id=>$(id).addEventListener('input',calc));
-if(read(KEY+'-dark',false))document.body.classList.add('dark');setLanguage();refresh();loadHistory();setInterval(()=>{if(document.visibilityState==='visible')refresh()},60000);setInterval(checkAlerts,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js?v=20261201').catch(()=>{});
+if(read(KEY+'-dark',false))document.body.classList.add('dark');setLanguage();refresh();loadHistory();refreshLocalMarket(true);setInterval(()=>{if(document.visibilityState==='visible')refresh()},60000);setInterval(()=>{if(document.visibilityState==='visible')refreshLocalMarket()},300000);setInterval(checkAlerts,15000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){refresh();refreshLocalMarket()}});if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js?v=20261201').catch(()=>{});
