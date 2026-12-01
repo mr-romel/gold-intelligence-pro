@@ -1,13 +1,13 @@
-name: Validate Gold Intelligence Web App
-
+name: Validate simple Gold app
 on:
   push:
-    branches: [main, feature/plain-arabic-investment-recommendation]
+    branches: [main]
     paths:
       - 'app.js'
       - 'index.html'
       - 'style.css'
-      - 'scripts/**'
+      - 'manifest.webmanifest'
+      - 'scripts/validate-app.cjs'
       - '.github/workflows/validate-web.yml'
   pull_request:
     branches: [main]
@@ -15,11 +15,10 @@ on:
       - 'app.js'
       - 'index.html'
       - 'style.css'
-      - 'scripts/**'
-
+      - 'manifest.webmanifest'
+      - 'scripts/validate-app.cjs'
 permissions:
   contents: read
-
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -28,20 +27,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Check application JavaScript
+      - name: Check JavaScript syntax
         run: node --check app.js
-      - name: Check report generator
-        run: node --check scripts/generate-market-report.mjs
-      - name: Verify required recommendation interface
-        run: |
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          const html = fs.readFileSync('index.html', 'utf8');
-          const js = fs.readFileSync('app.js', 'utf8');
-          for (const id of ['decisionConfidence','decisionResult','decisionSources','marketCards']) {
-            if (!html.includes('id="' + id + '"')) throw new Error('Missing HTML element: ' + id);
-          }
-          if (!js.includes('function renderDecision()')) throw new Error('Recommendation engine is missing');
-          if (!js.includes('age<=5*60*1000')) throw new Error('Freshness guard is missing');
-          console.log('Application interface and recommendation safeguards verified.');
-          NODE
+      - name: Check manifest
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8'))"
+      - name: Check simple app and recommendation
+        run: node scripts/validate-app.cjs

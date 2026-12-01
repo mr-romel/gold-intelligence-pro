@@ -1,6 +1,6 @@
 {
-  "name": "Gold Intelligence Pro",
-  "short_name": "Gold Pro",
+  "name": "الذهب ببساطة",
+  "short_name": "الذهب",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
@@ -8,7 +8,7 @@
   "display": "standalone",
   "background_color": "#10100e",
   "theme_color": "#11100d",
-  "description": "منصة عربية لمتابعة الذهب العالمي والمصري وتحليل السوق وإدارة محفظة الذهب",
+  "description": "سعر الذهب في مصر وتوصية بسيطة مع توضيح أسبابها",
   "icons": [
     {
       "src": "./icons/icon.svg",
