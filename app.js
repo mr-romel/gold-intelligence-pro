@@ -91,7 +91,7 @@ function renderLocalCompare(){if(!localQuote){$('localCompare').textContent='ل�
 function renderDecision(){
  const box=$('decisionResult');if(!box)return;
  if(!market||market.offline){$('decisionConfidence').textContent='بيانات غير كافية';box.innerHTML='<div class="signal neutral">لا توجد توصية موثوقة الآن</div><div class="decision-copy"><p>السعر الحالي غير متاح. لا تعتمد على آخر سعر محفوظ لاتخاذ قرار شراء أو بيع.</p><p>اضغط تحديث الأسعار وانتظر وصول قراءة جديدة.</p></div>';return}
- const now=Date.now(),priceAt=new Date(market.price_as_of||market.updated_at||0).getTime(),age=priceAt?now-priceAt:Infinity;
+ const now=Date.now(),priceAt=market.price_as_of?new Date(market.price_as_of).getTime():0,age=priceAt?now-priceAt:Infinity;
  const fresh=age>=0&&age<=5*60*1000&&!market.stale&&!market.fx_stale&&!market.offline&&!(Number(market.delayed_minutes)>0)&&Number(market.fx_rate)>0;
  const sorted=history.slice().filter(p=>Number(p.close)>0).sort((a,b)=>a.date.localeCompare(b.date));
  const closes=sorted.map(p=>Number(p.close)),historyAt=Number(get('gip3-history-fetch',0)),historyFresh=historyAt>0&&now-historyAt<48*60*60*1000;
@@ -129,11 +129,11 @@ function renderDecision(){
  }
  const reasonsHtml=reasons.length?reasons.map(x=>'<span>'+safeText(x)+'</span>').join(''):'<span>لا توجد بيانات كافية لتأكيد الاتجاه</span>';
  const stats='<div class="decision-reasons">'+reasonsHtml+'</div>';
- const localLine=localFresh?'سعر المحل الذي أدخلته أعلى من السعر النظري بنحو '+fmt(localPremium)+'%.':'لم يتم إدخال سعر حديث من محل؛ لذلك لا تشمل التوصية المصنعية وفارق البيع والشراء المحلي.';
+ const localLine=localFresh?'سعر المحل الذي أدخلته '+(localPremium>=0?'أعلى':'أقل')+' من السعر النظري بنحو '+fmt(Math.abs(localPremium))+'%. وقد يشمل الفرق المصنعية والدمغة ونوع المنتج.':'لم يتم إدخال سعر حديث من محل؛ لذلك لا تشمل التوصية المصنعية وفارق البيع والشراء المحلي.';
  const histLine='تغير آخر أسبوع: '+(c7===null?'غير متاح':(c7>=0?'+':'')+c7.toFixed(2)+'%')+' · تغير آخر شهر: '+(c30===null?'غير متاح':(c30>=0?'+':'')+c30.toFixed(2)+'%');
- $('decisionConfidence').textContent='قوة القراءة: '+confidence;
+ $('decisionConfidence').textContent='اكتمال البيانات: '+confidence;
  box.innerHTML='<div class="decision-main"><div class="decision-verdict"><b>'+verdict+'</b><small>الخلاصة النهائية</small></div><div class="decision-copy"><div class="signal '+tone+'">'+headline+'</div><p>'+explanation+'</p><p>'+safeText(histLine)+'</p><p>'+safeText(localLine)+'</p><b>تعمل إيه دلوقتي؟</b><ul class="decision-actions">'+actions.map(x=>'<li>'+safeText(x)+'</li>').join('')+'</ul></div></div>'+stats;
- $('decisionSources').textContent='المصادر المستخدمة: سعر الذهب وسعر الدولار من '+safeText(market.source||'المصدر المتاح')+'، سجل الأسعار التاريخي من XAUS، وسعر المحل الذي أدخلته إن وجد. '+(localFresh?'عرض المحل حديث نسبيًا.':'من دون عرض محل حديث تظل تكلفة الشراء الفعلية غير محسومة.')+' هذه قراءة مساعدة وليست ضمانًا للربح.';
+ $('decisionSources').textContent='المصادر المستخدمة: سعر الذهب وسعر الدولار من '+safeText(market.source||'المصدر المتاح')+'، سجل الأسعار التاريخي من XAUS، وسعر المحل الذي أدخلته إن وجد. '+(localFresh?'عرض المحل حديث نسبيًا.':'من دون عرض محل حديث تظل تكلفة الشراء الفعلية غير محسومة.')+' لا يوجد تحقق مستقل ثانٍ من سعر الذهب العالمي في هذه القراءة؛ التوصية مساعدة وليست ضمانًا للربح. وقت السعر: '+stamp(market.price_as_of||market.updated_at);
 }
 function renderQuickRead(){if(!history.length){$('quickRead').textContent='يتم تحميل حركة الذهب السابقة حتى نعرف اتجاهه.';return}const a=history.map(p=>p.close),s7=avg(a.slice(-7)),s21=avg(a.slice(-21));$('quickRead').innerHTML='<div class="signal '+(s7>s21?'positive':s7<s21?'negative':'neutral')+'">'+(s7>s21?'الذهب أفضل من متوسط الأسابيع السابقة':s7<s21?'الذهب أضعف من متوسط الأسابيع السابقة':'الحركة مستقرة نسبيًا')+'</div><p>ببساطة: نقارن متوسط سعر آخر أسبوع بمتوسط آخر ثلاثة أسابيع لمعرفة هل الحركة تتحسن أم تضعف.</p>'}
 function balances(){const out={24:{grams:0,cost:0,realized:0},21:{grams:0,cost:0,realized:0},18:{grams:0,cost:0,realized:0}};trades.slice().sort((a,b)=>a.id-b.id).forEach(t=>{const x=out[t.karat];if(!x||!(t.grams>0))return;if(t.side==='buy'){x.grams+=t.grams;x.cost+=t.total}else{if(x.grams<=0)return;const avgCost=x.cost/x.grams,used=avgCost*t.grams;x.grams-=t.grams;x.cost-=used;x.realized+=t.total-used;if(x.grams<1e-7){x.grams=0;x.cost=0}}});return out}
