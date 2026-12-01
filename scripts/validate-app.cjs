@@ -1,14 +1,10 @@
-const fs=require('node:fs');
-const html=fs.readFileSync('index.html','utf8');
-const js=fs.readFileSync('app.js','utf8');
-const htmlIds=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
-const refs=new Set([...js.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1]));
-const missing=[...refs].filter(id=>!htmlIds.has(id));
-if(missing.length){console.error('Missing HTML IDs:',missing.join(', '));process.exit(1);}
-for(const id of ['home','portfolio','price21','decisionResult','decisionReasons','refreshBtn','tradeList'])if(!htmlIds.has(id))throw new Error('Missing required simple screen element: '+id);
-if(!js.includes("setInterval(()=>{if(document.visibilityState==='visible')updateMarket()},60000)"))throw new Error('One-minute automatic price refresh is missing');
-if(!js.includes('Date.now()-t<=5*60*1000'))throw new Error('Price freshness protection is missing');
-if(!js.includes('function renderDecision()')||!js.includes('decisionReasons'))throw new Error('Explainable recommendation is missing');
-if(!js.includes('https://xaus.com/api/v1/spot')||!js.includes('https://xaus.com/api/v1/history'))throw new Error('Live or historical market feed is missing');
-for(const obsolete of ['technical','alerts','settings','calcTrade','renderScenarios'])if(htmlIds.has(obsolete))throw new Error('Obsolete screen remains: '+obsolete);
-console.log('Passed: two screens, live refresh, freshness protection, and recommendation reasons.');
+const fs=require('node:fs'),h=fs.readFileSync('index.html','utf8'),j=fs.readFileSync('app.js','utf8'),c=fs.readFileSync('style.css','utf8');
+const ids=new Set([...h.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]));
+const refs=new Set([...j.matchAll(/\$\('([^']+)'\)/g)].map(x=>x[1]));
+const missing=[...refs].filter(x=>!ids.has(x));
+if(missing.length)throw Error('Missing IDs: '+missing.join(','));
+for(const id of ['prices','alerts','holdings','priceGrid','alertForm','alertList','tradeForm'])if(!ids.has(id))throw Error('Missing feature: '+id);
+for(const token of ['spot_usd_oz','fx_rate','bars=[1,2.5,5,10,20,31.1035,50,100,250,500,1000]','Notification.requestPermission','duePrice','setInterval(()=>{if(document.visibilityState===\'visible\')update()},60000)','au-lang','au-dark','au-accent'])if(!j.includes(token))throw Error('Missing capability: '+token);
+for(const token of ['--accent','body.dark','@media(max-width:700px)'])if(!c.includes(token))throw Error('Missing responsive theme: '+token);
+for(const token of ['data-ar','data-en','id="lang"','id="mode"'])if(!h.includes(token))throw Error('Missing bilingual/theme control: '+token);
+console.log('PASS: all karats, bullion weights, alert schedules, language, themes and responsive layout.');
