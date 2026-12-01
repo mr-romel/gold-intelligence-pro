@@ -36,7 +36,6 @@ jobs:
       - name: Validate application scripts
         run: |
           node --check app.js
-          node --check scripts/generate-market-report.mjs
           python -m json.tool manifest.webmanifest > /dev/null
       - name: Build debug APK
         run: |
