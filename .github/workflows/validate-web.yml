@@ -1,0 +1,47 @@
+name: Validate Gold Intelligence Web App
+
+on:
+  push:
+    branches: [main, feature/plain-arabic-investment-recommendation]
+    paths:
+      - 'app.js'
+      - 'index.html'
+      - 'style.css'
+      - 'scripts/**'
+      - '.github/workflows/validate-web.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'app.js'
+      - 'index.html'
+      - 'style.css'
+      - 'scripts/**'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check application JavaScript
+        run: node --check app.js
+      - name: Check report generator
+        run: node --check scripts/generate-market-report.mjs
+      - name: Verify required recommendation interface
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const js = fs.readFileSync('app.js', 'utf8');
+          for (const id of ['decisionConfidence','decisionResult','decisionSources','marketCards']) {
+            if (!html.includes('id="' + id + '"')) throw new Error('Missing HTML element: ' + id);
+          }
+          if (!js.includes('function renderDecision()')) throw new Error('Recommendation engine is missing');
+          if (!js.includes('age<=5*60*1000')) throw new Error('Freshness guard is missing');
+          console.log('Application interface and recommendation safeguards verified.');
+          NODE
