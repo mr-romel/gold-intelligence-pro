@@ -19,3 +19,12 @@
 .decision-sources{border-top:1px solid var(--line);margin-top:13px;padding-top:10px;color:#9d9584;font-size:9px;line-height:1.9}
 .decision-panel .signal{margin-bottom:10px}
 @media(max-width:520px){.decision-main{grid-template-columns:1fr}.decision-verdict{text-align:right;display:flex;align-items:center;justify-content:space-between}.decision-verdict b{font-size:16px}}
+
+/* Simplified two-screen experience */
+.simple-tabs{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;top:68px;z-index:4;padding:8px;background:#10100e}
+.simple-tabs .tab{font-size:14px;padding:13px 16px;border-radius:12px}
+.hero{min-height:130px;padding:20px 24px;margin-top:14px}
+.hero h1{font-size:clamp(25px,4vw,34px)}
+.hero p{font-size:12px}
+#technical[hidden],#trade[hidden],#alerts[hidden],#settings[hidden]{display:none!important}
+@media(max-width:760px){.simple-tabs{top:68px}.hero{min-height:110px;padding:16px}.hero-orb{width:62px;height:62px}.hero-orb span{font-size:21px}}
