@@ -1,53 +1,8 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#11100d"><meta name="description" content="تطبيق بسيط لمتابعة سعر الذهب في مصر ومعرفة القرار وسببه">
-<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg"><link rel="stylesheet" href="./style.css">
-<title>الذهب ببساطة</title>
-</head>
-<body>
-<header class="topbar">
- <a class="brand" href="./"><span class="brand-mark">Au</span><span><b>الذهب ببساطة</b><small>سعر واضح · قرار مفهوم</small></span></a>
- <div class="top-actions"><span id="connection" class="connection">جاري الاتصال</span><button id="refreshBtn" class="refresh" aria-label="تحديث السعر">⟳</button></div>
-</header>
-<main class="shell">
- <nav class="tabs" aria-label="الشاشات"><button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="portfolio">ذهبي</button></nav>
- <section id="home" class="view active">
-  <div class="intro"><p>قرارك في الذهب من غير تعقيد</p><h1>أشتري دلوقتي<br><em>ولا أستنى؟</em></h1></div>
-  <div id="dataStatus" class="data-status">بنجيب أحدث سعر متاح...</div>
-  <div class="price-card">
-   <div><span>سعر جرام عيار 21 التقريبي</span><small>بالجنيه المصري · من السعر العالمي وسعر الدولار</small></div>
-   <strong id="price21">—</strong>
-   <div class="price-foot"><span id="priceTime">وقت آخر تحديث: —</span><span id="priceChange">—</span></div>
-  </div>
-  <article class="decision-card" aria-live="polite">
-   <div class="decision-heading"><h2>توصيتي ليك</h2><span id="decisionState">بنراجع البيانات</span></div>
-   <div id="decisionResult" class="decision-result">لحظة واحدة، بنراجع السعر وحركته.</div>
-   <div class="why"><h3>ليه دي توصيتنا؟</h3><ul id="decisionReasons"><li>بنقارن السعر الحالي بحركته السابقة.</li></ul></div>
-   <p class="disclaimer">التوصية استرشادية وليست ضمانًا للمكسب. سعر المحل والمصنعية ممكن يختلفوا عن السعر التقريبي.</p>
-  </article>
-  <div class="simple-info"><b>التحديث بيحصل إزاي؟</b><p>التطبيق بيطلب سعر جديد تلقائيًا كل دقيقة طول ما هو مفتوح، وبيحدّثه كمان لما ترجع تفتح الصفحة. سرعة التحديث الفعلية مرتبطة بتحديث مصدر الأسعار نفسه.</p><p>لو السعر قديم أو الاتصال فصل، مش هندي توصية شراء أو بيع اعتمادًا على سعر قديم.</p></div>
-  <p class="source">مصدر السعر: <a href="https://xaus.com/api/" target="_blank" rel="noopener">XAUS</a> · <span id="sourceName">لم يتم الاتصال بعد</span></p>
- </section>
- <section id="portfolio" class="view">
-  <div class="page-title"><h1>دهبي</h1><p>سجل بسيط للذهب اللي اشتريته أو بعته</p></div>
-  <div class="holding-card"><span>إجمالي الذهب اللي معاك</span><strong id="holdingGrams">0 جرام</strong><small id="holdingValue">القيمة التقريبية: —</small></div>
-  <article class="panel">
-   <h2>سجل عملية</h2>
-   <div class="form-grid">
-    <label>نوع العملية<select id="tradeSide"><option value="buy">اشتريت</option><option value="sell">بعت</option></select></label>
-    <label>العيار<select id="tradeKarat"><option value="21">21</option><option value="24">24</option><option value="18">18</option></select></label>
-    <label>الكمية بالجرام<input id="tradeGrams" type="number" min="0.001" step="0.001" placeholder="مثال: 5"></label>
-    <label>سعر الجرام بالجنيه<input id="tradePrice" type="number" min="1" step="0.01" placeholder="السعر اللي دفعتُه أو قبضته"></label>
-   </div>
-   <button id="saveTrade" class="primary">حفظ العملية</button>
-   <p id="tradeMessage" class="message"></p>
-  </article>
-  <article class="panel"><h2>عملياتك السابقة</h2><div id="tradeList" class="trade-list">لسه مفيش عمليات مسجلة.</div></article>
- </section>
-</main>
-<footer>الذهب ببساطة · تابع السعر وافهم سبب القرار قبل ما تتحرك</footer>
-<div id="toast" class="toast" role="status"></div>
-<script src="./app.js"></script>
-</body></html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#171915"><meta name="description" content="متابعة أسعار الذهب والسبائك وتنبيهات مخصصة"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./style.css"><title>Au — Gold Desk</title></head>
+<body><header><a class="brand" href="./"><span class="mark">Au</span><span><b data-ar="ذهب / GOLD" data-en="GOLD / DESK">ذهب / GOLD</b><small data-ar="السوق المصري · لوحة متابعة شخصية" data-en="EGYPT MARKET · PERSONAL DESK">السوق المصري · لوحة متابعة شخصية</small></span></a><div class="tools"><button id="lang">EN</button><button id="mode" aria-label="Toggle dark mode">◐</button><label class="swatch" title="لون الواجهة"><input id="accent" type="color" value="#c8a96b"></label><button id="refresh">↻</button></div></header>
+<main><div class="mast"><div><p class="eyebrow" data-ar="مؤشر الذهب · مصر" data-en="GOLD INDEX · EGYPT">مؤشر الذهب · مصر</p><h1 data-ar="السوق، <i>من غير ضوضاء.</i>" data-en="The market, <i>without the noise.</i>">السوق، <i>من غير ضوضاء.</i></h1><p class="muted" id="updated">بانتظار تحديث السوق</p></div><div class="live"><i></i><span data-ar="متابعة مباشرة" data-en="LIVE WATCH">متابعة مباشرة</span></div></div>
+<nav><button class="nav active" data-view="prices" data-ar="الأسعار" data-en="Prices">الأسعار</button><button class="nav" data-view="alerts" data-ar="تنبيهاتي" data-en="Alerts">تنبيهاتي</button><button class="nav" data-view="holdings" data-ar="مقتنياتي" data-en="My gold">مقتنياتي</button></nav>
+<section id="prices" class="view active"><div class="section-head"><div><p class="eyebrow" data-ar="السوق المحلي · جنيه مصري" data-en="LOCAL MARKET · EGP">السوق المحلي · جنيه مصري</p><h2 data-ar="كل الأعيرة والسبائك" data-en="Every karat. Every bar.">كل الأعيرة والسبائك</h2></div><span class="pill" id="feed">XAUS · —</span></div><div class="price-grid" id="priceGrid"><div class="empty">جارٍ تحميل الأسعار…</div></div><p class="note" data-ar="أسعار استرشادية محسوبة من الذهب العالمي وسعر الصرف. لا تشمل المصنعية أو الضريبة أو هامش التاجر. السبائك محسوبة على أساس ذهب 24 دون علاوة العلامة التجارية." data-en="Indicative prices calculated from global spot gold and FX. Excludes making charges, tax, dealer spread and brand premiums. Bars use 24K spot without brand premium.">أسعار استرشادية محسوبة من الذهب العالمي وسعر الصرف. لا تشمل المصنعية أو الضريبة أو هامش التاجر. السبائك محسوبة على أساس ذهب 24 دون علاوة العلامة التجارية.</p></section>
+<section id="alerts" class="view"><div class="section-head"><div><p class="eyebrow" data-ar="على شروطك أنت" data-en="ON YOUR TERMS">على شروطك أنت</p><h2 data-ar="اصنع تنبيهك" data-en="Build an alert">اصنع تنبيهك</h2></div></div><form id="alertForm" class="panel"><label><span data-ar="نوع التنبيه" data-en="Alert type">نوع التنبيه</span><select id="alertType"><option value="price" data-ar="عند وصول السعر" data-en="When price reaches">عند وصول السعر</option><option value="time" data-ar="في موعد محدد" data-en="At a scheduled time">في موعد محدد</option></select></label><div id="priceFields"><label><span data-ar="الذهب المطلوب" data-en="Gold item">الذهب المطلوب</span><select id="alertItem"></select></label><label><span data-ar="شرط السعر" data-en="Price condition">شرط السعر</span><select id="condition"><option value="above" data-ar="يساوي أو أعلى من" data-en="At or above">يساوي أو أعلى من</option><option value="below" data-ar="يساوي أو أقل من" data-en="At or below">يساوي أو أقل من</option></select></label><label><span data-ar="السعر المستهدف (جنيه)" data-en="Target price (EGP)">السعر المستهدف (جنيه)</span><input id="target" type="number" min="1" step=".01" required placeholder="مثال: 6000"></label></div><label><span data-ar="التكرار" data-en="Repeat">التكرار</span><select id="repeat"><option value="once" data-ar="مرة واحدة" data-en="Once">مرة واحدة</option><option value="hourly" data-ar="كل ساعة" data-en="Every hour">كل ساعة</option><option value="twice" data-ar="مرتين يوميًا" data-en="Twice daily">مرتين يوميًا</option><option value="daily" data-ar="يوميًا" data-en="Daily">يوميًا</option><option value="weekdays" data-ar="أيام العمل (الأحد–الخميس)" data-en="Sun–Thu">أيام العمل (الأحد–الخميس)</option><option value="custom" data-ar="أيام أختارها" data-en="Selected days">أيام أختارها</option></select></label><div class="schedule"><label><span data-ar="الساعة الأولى" data-en="First time">الساعة الأولى</span><input id="time1" type="time" value="09:00"></label><label id="time2wrap" hidden><span data-ar="الساعة الثانية" data-en="Second time">الساعة الثانية</span><input id="time2" type="time" value="18:00"></label></div><fieldset id="days" hidden><legend data-ar="اختار الأيام" data-en="Choose days">اختار الأيام</legend><div class="day-picks"><label><input type="checkbox" value="0"> ح</label><label><input type="checkbox" value="1"> ن</label><label><input type="checkbox" value="2"> ث</label><label><input type="checkbox" value="3"> ر</label><label><input type="checkbox" value="4"> خ</label><label><input type="checkbox" value="5"> ج</label><label><input type="checkbox" value="6"> س</label></div></fieldset><button class="primary" type="submit" data-ar="حفظ التنبيه" data-en="Save alert">حفظ التنبيه</button><p class="note" data-ar="التنبيهات تعمل أثناء فتح التطبيق أو وجوده بالخلفية النشطة. لا يمكن ضمان تنبيه بعد إغلاق الصفحة بالكامل دون خدمة إشعارات سحابية." data-en="Alerts run while the app is open or active in the background. Delivery after fully closing the app requires a push service.">التنبيهات تعمل أثناء فتح التطبيق أو وجوده بالخلفية النشطة. لا يمكن ضمان تنبيه بعد إغلاق الصفحة بالكامل دون خدمة إشعارات سحابية.</p></form><div class="section-head"><h2 data-ar="التنبيهات المحفوظة" data-en="Saved alerts">التنبيهات المحفوظة</h2></div><div id="alertList" class="stack"></div></section>
+<section id="holdings" class="view"><div class="section-head"><div><p class="eyebrow" data-ar="سجل شخصي على جهازك" data-en="PERSONAL · ON THIS DEVICE">سجل شخصي على جهازك</p><h2 data-ar="مقتنياتك الذهبية" data-en="Your gold holdings">مقتنياتك الذهبية</h2></div></div><form id="tradeForm" class="panel"><label><span data-ar="العملية" data-en="Action">العملية</span><select id="side"><option value="buy">شراء / Buy</option><option value="sell">بيع / Sell</option></select></label><label><span data-ar="العيار" data-en="Karat">العيار</span><select id="karat"><option>24</option><option selected>21</option><option>18</option><option>14</option></select></label><label><span data-ar="الوزن بالجرام" data-en="Weight (grams)">الوزن بالجرام</span><input id="grams" type="number" min=".001" step=".001" required></label><label><span data-ar="سعر الجرام وقت العملية" data-en="Price per gram">سعر الجرام وقت العملية</span><input id="tradePrice" type="number" min="1" step=".01" required></label><button class="primary" data-ar="تسجيل العملية" data-en="Record trade">تسجيل العملية</button></form><div id="holdingSummary" class="panel"></div><div id="tradeList" class="stack"></div></section></main><footer><span>Au / GOLD DESK</span><span id="status">—</span></footer><script src="./app.js"></script></body></html>
