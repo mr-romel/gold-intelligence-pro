@@ -2,64 +2,52 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10100e"><meta name="description" content="منصة تحليل ومتابعة الذهب في مصر مع أسعار عالمية وتحليل فني وإدارة محفظة">
+<meta name="theme-color" content="#11100d"><meta name="description" content="تطبيق بسيط لمتابعة سعر الذهب في مصر ومعرفة القرار وسببه">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/icon.svg"><link rel="stylesheet" href="./style.css">
-<title>Gold Intelligence Pro | ذكاء الذهب</title>
+<title>الذهب ببساطة</title>
 </head>
 <body>
-<header class="topbar"><div class="brand"><span class="brand-mark">Au</span><div><b>GOLD INTELLIGENCE</b><small>PRO · EGYPT MARKET</small></div></div><div class="top-right"><span id="connection" class="connection">جاري الاتصال بالسوق</span><button id="refreshBtn" class="icon-button" aria-label="تحديث الأسعار">⟳</button></div></header>
+<header class="topbar">
+ <a class="brand" href="./"><span class="brand-mark">Au</span><span><b>الذهب ببساطة</b><small>سعر واضح · قرار مفهوم</small></span></a>
+ <div class="top-actions"><span id="connection" class="connection">جاري الاتصال</span><button id="refreshBtn" class="refresh" aria-label="تحديث السعر">⟳</button></div>
+</header>
 <main class="shell">
-<section class="hero"><div><div class="eyebrow">متابعة الذهب في مصر</div><h1>اشتري؟<br><em>ولا تستنى؟</em></h1><p>هنراجع السعر ونقولك القرار ببساطة</p></div><div class="hero-orb"><span>Au</span><small>79</small></div></section>
-<div id="dataBanner" class="data-banner">يتم تحميل بيانات السوق. الأسعار الاسترشادية لا تمثل سعر تنفيذ لدى التاجر.</div>
-<nav class="tabs simple-tabs" aria-label="أقسام التطبيق">
-<button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="portfolio">ذهبي</button>
-</nav>
-<section id="home" class="view active">
-<div class="section-heading"><div><h2>سعر الذهب دلوقتي</h2><p id="lastUpdate">بانتظار أول تحديث</p></div><span class="live-pill"><i></i> بيانات خارجية</span></div>
-<div class="market-grid" id="marketCards"><div class="empty">تحميل السعر العالمي وسعر الصرف...</div></div>
-<article class="panel decision-panel" id="decisionPanel" aria-live="polite">
- <div class="panel-title"><div><h3>تعمل إيه دلوقتي؟</h3><p>توصية واحدة واضحة بناءً على البيانات المتاحة</p></div><span class="tag" id="decisionConfidence">بانتظار البيانات</span></div>
- <div id="decisionResult"><div class="empty">نجمع بيانات السوق قبل إصدار التوصية.</div></div>
- <div class="decision-sources" id="decisionSources">مصادر القراءة: السعر العالمي، سعر الدولار، حركة الذهب التاريخية، وسعر المحل اللي هتشتري منه أو تبيع له إذا أدخلته.</div>
-</article>
-<article class="panel report-panel"><div class="panel-title"><div><h3>ملخص سريع</h3><p>آخر قراءة متاحة للسوق</p></div><span class="tag" id="reportStatus">في انتظار التقرير</span></div><div id="dailyReport" class="quick-read"><div class="empty">سيظهر التقرير بعد أول تشغيل مجدول.</div></div><p class="fine" id="reportStamp">يُحدّث مرتين يوميًا بتوقيت القاهرة. افتح التطبيق لمشاهدة أحدث تقرير.</p></article>
-<div class="grid-two">
-<article class="panel"><div class="panel-title"><div><h3>السعر النظري في مصر</h3><p>مشتق من الذهب العالمي وسعر صرف الجنيه</p></div><span class="tag">استرشادي</span></div><div id="theoryCards" class="theory-grid"></div><p class="fine">الحساب لا يشمل علاوة السوق المحلي أو المصنعية أو الدمغة أو الضرائب أو فروق التاجر. ليس سعر شراء أو بيع ملزمًا.</p></article>
-<article class="panel"><div class="panel-title"><div><h3>اتجاه الذهب ببساطة</h3><p>مؤشرات وصفية من البيانات المتاحة</p></div></div><div id="quickRead" class="quick-read">في انتظار بيانات كافية للتحليل.</div></article>
-</div>
-<article class="panel"><div class="panel-title"><div><h3>سعر التاجر المحلي</h3><p>أدخل عروض السوق الفعلية لمقارنتها بالسعر النظري</p></div><span class="tag">إدخال يدوي</span></div>
-<div class="form-grid three"><label>عيار 21 — التاجر يبيع لك<input id="localSell" type="number" min="0" step=".01" placeholder="جنيه / جرام"></label><label>عيار 21 — التاجر يشتري منك<input id="localBuy" type="number" min="0" step=".01" placeholder="جنيه / جرام"></label><label>اسم المصدر / المحل<input id="localSource" type="text" placeholder="اسم المصدر"></label></div>
-<div class="button-row"><button id="saveLocal" class="primary">حفظ سعر السوق المحلي</button><span id="localStamp" class="fine"></span></div><div id="localCompare" class="compare-line">لم يتم إدخال عرض محلي بعد.</div></article>
-<article class="panel"><div class="panel-title"><div><h3>حركة الذهب خلال اليوم</h3><p>سلسلة عالمية مسجلة كل عدة دقائق — محولة استرشاديًا لعيار 21 بالجنيه</p></div><select id="intradayHours"><option value="6">6 ساعات</option><option value="12">12 ساعة</option><option value="24" selected>24 ساعة</option><option value="48">48 ساعة</option></select></div><div id="intradayChart" class="chart large-chart"><div class="empty">تحميل السلسلة اللحظية...</div></div><div class="chart-legend"><span>آخر نقطة</span><b id="intradayLatest">—</b></div></article>
-<div class="source-line">مصدر السعر العالمي: <a href="https://xaus.com/api/" target="_blank" rel="noopener">XAUS Gold Data API</a> · تحديث المصدر قد يتأخر أو يتوقف؛ راجع حالة البيانات ووقت الرصد.</div>
-</section>
-<section id="technical" class="view" hidden>
-<div class="section-heading"><div><h2>فهم حركة الذهب ببساطة</h2><p>شرح مبسط: هل الذهب بيطلع ولا بينزل؟ وهل الحركة قوية ولا ضعيفة؟</p></div><select id="historyRange"><option value="30">30 يومًا</option><option value="90" selected>90 يومًا</option><option value="180">180 يومًا</option><option value="365">سنة</option></select></div>
-<div class="metric-grid" id="technicalMetrics"><div class="empty">تحميل التاريخ...</div></div>
-<article class="panel"><div class="panel-title"><div><h3>الاتجاه التاريخي</h3><p>إغلاق الذهب العالمي بالدولار للأونصة</p></div><span class="tag">بيانات تاريخية</span></div><div id="historyChart" class="chart large-chart"></div><div id="historyMeta" class="fine"></div></article>
-<article class="panel"><div class="panel-title"><div><h3>تفاصيل إضافية لفهم الحركة</h3><p>مقارنة حركة آخر أسبوع بالشهر الماضي، ومدى سرعة صعود أو هبوط السعر</p></div></div><div id="indicatorRows" class="indicator-list"></div></article>
-<article class="panel"><div class="panel-title"><div><h3>سيناريوهات السعر</h3><p>تصورات حسابية لما قد يحدث، وليست أسعارًا مضمونة أو وعودًا بالمكسب</p></div><span class="tag warning-tag">احتمالية</span></div><div id="scenarios" class="scenario-grid"></div><p class="fine">النطاقات ليست احتمالات إحصائية معايرة ولا توصية شراء أو بيع. الأحداث الاقتصادية وفجوات السوق قد تجعل النتائج الفعلية خارجها.</p></article>
-</section>
-<section id="trade" class="view" hidden>
-<div class="section-heading"><div><h2>احسب تكلفة الشراء والبيع</h2><p>احسب تكلفة التنفيذ والمخاطرة قبل تسجيل العملية</p></div></div>
-<div class="grid-two">
-<article class="panel"><h3>حاسبة شراء أو بيع</h3><div class="form-grid"><label>نوع العملية<select id="calcSide"><option value="buy">شراء</option><option value="sell">بيع</option></select></label><label>العيار<select id="calcKarat"><option value="21">21</option><option value="24">24</option><option value="18">18</option></select></label><label>الكمية بالجرام<input id="calcGrams" type="number" min=".001" step=".001" placeholder="مثال 10"></label><label>سعر الجرام<input id="calcPrice" type="number" min="0" step=".01" placeholder="سعر التنفيذ"></label><label>مصنعية / رسوم إجمالية<input id="calcFees" type="number" min="0" step=".01" value="0"></label><label>ملاحظة<input id="calcNote" type="text" placeholder="اختياري"></label></div><div id="calcOutput" class="result-box">أدخل بيانات الصفقة.</div><button id="recordTrade" class="primary full">تسجيل العملية في المحفظة</button></article>
-<article class="panel"><h3>قد إيه من فلوسي أخاطر؟</h3><div class="form-grid"><label>رأس المال المتاح بالجنيه<input id="riskCapital" type="number" min="0" step="100"></label><label>نسبة المخاطرة للصفقة %<input id="riskPct" type="number" min=".1" max="5" step=".1" value="1"></label><label>مسافة وقف الخسارة %<input id="stopPct" type="number" min=".1" max="30" step=".1" value="3"></label><label>سعر الجرام المتوقع<input id="riskPrice" type="number" min="0" step=".01"></label></div><div id="riskOutput" class="result-box">أدخل رأس المال وسعر الجرام.</div><p class="fine">هذه حاسبة انضباط للمخاطرة وليست ضمانًا لوجود وقف خسارة قابل للتنفيذ أو حماية من فجوات الأسعار.</p></article>
-</div>
-</section>
-<section id="portfolio" class="view">
-<div class="section-heading"><div><h2>دهبك</h2><p>الكمية اللي عندك وسجل عملياتك</p></div><button id="exportBtn" class="outline">تصدير نسخة احتياطية</button></div>
-<div class="metric-grid" id="portfolioMetrics"></div><article class="panel"><h3>الأرصدة الحالية</h3><div id="holdings" class="holding-list"></div></article><article class="panel"><h3>سجل العمليات</h3><div id="tradeHistory" class="history-list"></div></article>
-</section>
-<section id="alerts" class="view" hidden>
-<article class="panel"><h3>إنشاء تنبيه سعري</h3><p class="panel-sub">التنبيهات تُفحص عند تحديث السعر أثناء فتح التطبيق.</p><div class="form-grid"><label>العيار<select id="alertKarat"><option value="21">21</option><option value="24">24</option><option value="18">18</option></select></label><label>السعر المرجعي<select id="alertType"><option value="theory">السعر النظري المحول</option><option value="localBuy">سعر شراء التاجر منك</option><option value="localSell">سعر بيع التاجر لك</option></select></label><label>الشرط<select id="alertCondition"><option value="below">أقل من أو يساوي</option><option value="above">أعلى من أو يساوي</option></select></label><label>السعر المستهدف<input id="alertTarget" type="number" min="0" step=".01"></label></div><div class="button-row"><button id="addAlert" class="primary">إضافة التنبيه</button><button id="allowNotifications" class="outline">السماح بإشعارات المتصفح</button></div><div id="alertList" class="history-list"></div><p class="fine">لا توجد مراقبة خلفية مضمونة عند إغلاق التطبيق. إشعارات المتصفح تحتاج إذنًا، وقد تتوقف حسب نظام أندرويد وإدارة البطارية.</p></article>
-</section>
-<section id="settings" class="view" hidden>
-<article class="panel"><h3>إعدادات السوق ورأس المال</h3><div class="form-grid"><label>رأس المال المتاح (جنيه)<input id="capitalSetting" type="number" min="0" step="100"></label><label>العلاوة المحلية الافتراضية %<input id="premiumSetting" type="number" step=".1"></label><label>هامش شراء/بيع تقديري %<input id="spreadSetting" type="number" min="0" step=".1"></label><label>تحديث تلقائي كل<select id="refreshSetting"><option value="1">دقيقة</option><option value="2">دقيقتين</option><option value="5">5 دقائق</option></select></label></div><p class="fine">يُستخدم الهامش لتقدير سعر شراء التاجر منك وسعر بيعه لك عند عدم إدخال عرض محلي فعلي. لا يمثل هامشًا مضمونًا أو تسعيرة محل بعينه.</p><button id="saveSettings" class="primary">حفظ الإعدادات</button></article>
-<article class="panel"><h3>النسخ الاحتياطي والخصوصية</h3><p>الأسعار والإعدادات والمحفظة محفوظة محليًا في هذا الجهاز. لا ترفع بياناتك الشخصية إلى خادم خارجي.</p><div class="button-row"><button id="exportBtn2" class="outline">تنزيل نسخة JSON</button><label class="file-label">استيراد نسخة JSON<input id="importFile" type="file" accept="application/json"></label><button id="resetBtn" class="danger">مسح كل البيانات المحلية</button></div></article>
-<article class="panel"><h3>مصادر البيانات وحدودها</h3><ul class="source-list"><li><a href="https://xaus.com/api/" target="_blank" rel="noopener">XAUS API</a>: سعر الذهب العالمي وتحويل العملات والتاريخ والسلسلة اللحظية. الأسعار استرشادية ومصدر الصرف قد يكون أقدم من سعر الذهب.</li><li><a href="https://goldprice.dev/docs/quickstart" target="_blank" rel="noopener">GoldPrice.dev</a>: مصدر احتياطي مجاني بلا مفتاح، لكن السعر العام متأخر 15 دقيقة وحدود الاستخدام لكل عنوان IP.</li><li>السعر المحلي الفعلي يختلف حسب التاجر والعلاوة والمصنعية والدمغة والسيولة.</li></ul></article>
-</section>
+ <nav class="tabs" aria-label="الشاشات"><button class="tab active" data-tab="home">الرئيسية</button><button class="tab" data-tab="portfolio">ذهبي</button></nav>
+ <section id="home" class="view active">
+  <div class="intro"><p>قرارك في الذهب من غير تعقيد</p><h1>أشتري دلوقتي<br><em>ولا أستنى؟</em></h1></div>
+  <div id="dataStatus" class="data-status">بنجيب أحدث سعر متاح...</div>
+  <div class="price-card">
+   <div><span>سعر جرام عيار 21 التقريبي</span><small>بالجنيه المصري · من السعر العالمي وسعر الدولار</small></div>
+   <strong id="price21">—</strong>
+   <div class="price-foot"><span id="priceTime">وقت آخر تحديث: —</span><span id="priceChange">—</span></div>
+  </div>
+  <article class="decision-card" aria-live="polite">
+   <div class="decision-heading"><h2>توصيتي ليك</h2><span id="decisionState">بنراجع البيانات</span></div>
+   <div id="decisionResult" class="decision-result">لحظة واحدة، بنراجع السعر وحركته.</div>
+   <div class="why"><h3>ليه دي توصيتنا؟</h3><ul id="decisionReasons"><li>بنقارن السعر الحالي بحركته السابقة.</li></ul></div>
+   <p class="disclaimer">التوصية استرشادية وليست ضمانًا للمكسب. سعر المحل والمصنعية ممكن يختلفوا عن السعر التقريبي.</p>
+  </article>
+  <div class="simple-info"><b>التحديث بيحصل إزاي؟</b><p>التطبيق بيطلب سعر جديد تلقائيًا كل دقيقة طول ما هو مفتوح، وبيحدّثه كمان لما ترجع تفتح الصفحة. سرعة التحديث الفعلية مرتبطة بتحديث مصدر الأسعار نفسه.</p><p>لو السعر قديم أو الاتصال فصل، مش هندي توصية شراء أو بيع اعتمادًا على سعر قديم.</p></div>
+  <p class="source">مصدر السعر: <a href="https://xaus.com/api/" target="_blank" rel="noopener">XAUS</a> · <span id="sourceName">لم يتم الاتصال بعد</span></p>
+ </section>
+ <section id="portfolio" class="view">
+  <div class="page-title"><h1>دهبي</h1><p>سجل بسيط للذهب اللي اشتريته أو بعته</p></div>
+  <div class="holding-card"><span>إجمالي الذهب اللي معاك</span><strong id="holdingGrams">0 جرام</strong><small id="holdingValue">القيمة التقريبية: —</small></div>
+  <article class="panel">
+   <h2>سجل عملية</h2>
+   <div class="form-grid">
+    <label>نوع العملية<select id="tradeSide"><option value="buy">اشتريت</option><option value="sell">بعت</option></select></label>
+    <label>العيار<select id="tradeKarat"><option value="21">21</option><option value="24">24</option><option value="18">18</option></select></label>
+    <label>الكمية بالجرام<input id="tradeGrams" type="number" min="0.001" step="0.001" placeholder="مثال: 5"></label>
+    <label>سعر الجرام بالجنيه<input id="tradePrice" type="number" min="1" step="0.01" placeholder="السعر اللي دفعتُه أو قبضته"></label>
+   </div>
+   <button id="saveTrade" class="primary">حفظ العملية</button>
+   <p id="tradeMessage" class="message"></p>
+  </article>
+  <article class="panel"><h2>عملياتك السابقة</h2><div id="tradeList" class="trade-list">لسه مفيش عمليات مسجلة.</div></article>
+ </section>
 </main>
-<footer>GOLD INTELLIGENCE PRO · توصية آلية استرشادية وليست ضمانًا للربح</footer>
-<div id="toast" class="toast" role="status"></div><script src="./app.js"></script>
+<footer>الذهب ببساطة · تابع السعر وافهم سبب القرار قبل ما تتحرك</footer>
+<div id="toast" class="toast" role="status"></div>
+<script src="./app.js"></script>
 </body></html>
