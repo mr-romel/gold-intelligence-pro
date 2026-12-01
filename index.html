@@ -17,6 +17,11 @@
 <section id="home" class="view active">
 <div class="section-heading"><div><h2>مؤشرات السوق</h2><p id="lastUpdate">بانتظار أول تحديث</p></div><span class="live-pill"><i></i> بيانات خارجية</span></div>
 <div class="market-grid" id="marketCards"><div class="empty">تحميل السعر العالمي وسعر الصرف...</div></div>
+<article class="panel decision-panel" id="decisionPanel" aria-live="polite">
+ <div class="panel-title"><div><h3>قرار الذهب الآن</h3><p>الخلاصة بلغة بسيطة بعد مراجعة السعر والاتجاه والتغيرات</p></div><span class="tag" id="decisionConfidence">بانتظار البيانات</span></div>
+ <div id="decisionResult"><div class="empty">نجمع بيانات السوق قبل إصدار التوصية.</div></div>
+ <div class="decision-sources" id="decisionSources">مصادر القراءة: السعر العالمي، سعر الدولار، حركة الذهب التاريخية، وسعر المحل اللي هتشتري منه أو تبيع له إذا أدخلته.</div>
+</article>
 <article class="panel report-panel"><div class="panel-title"><div><h3>التقرير الآلي للسوق</h3><p>ملخص صباحي ومسائي يُحدّث من GitHub Actions</p></div><span class="tag" id="reportStatus">في انتظار التقرير</span></div><div id="dailyReport" class="quick-read"><div class="empty">سيظهر التقرير بعد أول تشغيل مجدول.</div></div><p class="fine" id="reportStamp">يُحدّث مرتين يوميًا بتوقيت القاهرة. افتح التطبيق لمشاهدة أحدث تقرير.</p></article>
 <div class="grid-two">
 <article class="panel"><div class="panel-title"><div><h3>السعر النظري في مصر</h3><p>مشتق من الذهب العالمي وسعر صرف الجنيه</p></div><span class="tag">استرشادي</span></div><div id="theoryCards" class="theory-grid"></div><p class="fine">الحساب لا يشمل علاوة السوق المحلي أو المصنعية أو الدمغة أو الضرائب أو فروق التاجر. ليس سعر شراء أو بيع ملزمًا.</p></article>
@@ -26,14 +31,14 @@
 <div class="form-grid three"><label>عيار 21 — التاجر يبيع لك<input id="localSell" type="number" min="0" step=".01" placeholder="جنيه / جرام"></label><label>عيار 21 — التاجر يشتري منك<input id="localBuy" type="number" min="0" step=".01" placeholder="جنيه / جرام"></label><label>اسم المصدر / المحل<input id="localSource" type="text" placeholder="اسم المصدر"></label></div>
 <div class="button-row"><button id="saveLocal" class="primary">حفظ سعر السوق المحلي</button><span id="localStamp" class="fine"></span></div><div id="localCompare" class="compare-line">لم يتم إدخال عرض محلي بعد.</div></article>
 <article class="panel"><div class="panel-title"><div><h3>حركة الذهب خلال اليوم</h3><p>سلسلة عالمية مسجلة كل عدة دقائق — محولة استرشاديًا لعيار 21 بالجنيه</p></div><select id="intradayHours"><option value="6">6 ساعات</option><option value="12">12 ساعة</option><option value="24" selected>24 ساعة</option><option value="48">48 ساعة</option></select></div><div id="intradayChart" class="chart large-chart"><div class="empty">تحميل السلسلة اللحظية...</div></div><div class="chart-legend"><span>آخر نقطة</span><b id="intradayLatest">—</b></div></article>
-<div class="source-line">مصدر البيانات العالمية: <a href="https://xaus.com/api/" target="_blank" rel="noopener">XAUS Gold Data API</a> · تحديث المصدر قد يتأخر أو يتوقف؛ راجع حالة البيانات ووقت الرصد.</div>
+<div class="source-line">مصدر السعر العالمي: <a href="https://xaus.com/api/" target="_blank" rel="noopener">XAUS Gold Data API</a> · تحديث المصدر قد يتأخر أو يتوقف؛ راجع حالة البيانات ووقت الرصد.</div>
 </section>
 <section id="technical" class="view">
-<div class="section-heading"><div><h2>التحليل الفني والسيناريوهات</h2><p>مؤشرات حسابية على بيانات الذهب العالمية اليومية</p></div><select id="historyRange"><option value="30">30 يومًا</option><option value="90" selected>90 يومًا</option><option value="180">180 يومًا</option><option value="365">سنة</option></select></div>
+<div class="section-heading"><div><h2>فهم حركة الذهب ببساطة</h2><p>شرح مبسط: هل الذهب بيطلع ولا بينزل؟ وهل الحركة قوية ولا ضعيفة؟</p></div><select id="historyRange"><option value="30">30 يومًا</option><option value="90" selected>90 يومًا</option><option value="180">180 يومًا</option><option value="365">سنة</option></select></div>
 <div class="metric-grid" id="technicalMetrics"><div class="empty">تحميل التاريخ...</div></div>
 <article class="panel"><div class="panel-title"><div><h3>الاتجاه التاريخي</h3><p>إغلاق الذهب العالمي بالدولار للأونصة</p></div><span class="tag">بيانات تاريخية</span></div><div id="historyChart" class="chart large-chart"></div><div id="historyMeta" class="fine"></div></article>
-<article class="panel"><div class="panel-title"><div><h3>مؤشرات الزخم</h3><p>المتوسطات المتحركة ومؤشر القوة النسبية</p></div></div><div id="indicatorRows" class="indicator-list"></div></article>
-<article class="panel"><div class="panel-title"><div><h3>سيناريوهات السعر</h3><p>نطاقات حسابية مبنية على متوسط العائد والتذبذب التاريخي — وليست تنبؤًا مؤكدًا</p></div><span class="tag warning-tag">احتمالية</span></div><div id="scenarios" class="scenario-grid"></div><p class="fine">النطاقات ليست احتمالات إحصائية معايرة ولا توصية شراء أو بيع. الأحداث الاقتصادية وفجوات السوق قد تجعل النتائج الفعلية خارجها.</p></article>
+<article class="panel"><div class="panel-title"><div><h3>تفاصيل إضافية لفهم الحركة</h3><p>مقارنة حركة آخر أسبوع بالشهر الماضي، ومدى سرعة صعود أو هبوط السعر</p></div></div><div id="indicatorRows" class="indicator-list"></div></article>
+<article class="panel"><div class="panel-title"><div><h3>سيناريوهات السعر</h3><p>تصورات حسابية لما قد يحدث، وليست أسعارًا مضمونة أو وعودًا بالمكسب</p></div><span class="tag warning-tag">احتمالية</span></div><div id="scenarios" class="scenario-grid"></div><p class="fine">النطاقات ليست احتمالات إحصائية معايرة ولا توصية شراء أو بيع. الأحداث الاقتصادية وفجوات السوق قد تجعل النتائج الفعلية خارجها.</p></article>
 </section>
 <section id="trade" class="view">
 <div class="section-heading"><div><h2>حاسبة الصفقة وإدارة المخاطر</h2><p>احسب تكلفة التنفيذ والمخاطرة قبل تسجيل العملية</p></div></div>
