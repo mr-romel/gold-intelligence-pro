@@ -39,8 +39,13 @@ function renderDecision(){
  $('recommendationValue').textContent=tr('انتظار ومراقبة','Wait and monitor');
  $('recommendationReason').textContent=tr('التوصية تنتظر التحقق من السوق المحلي والأونصة العالمية وسعر الصرف معًا.','Recommendation is waiting for verified local gold, global spot and FX readings.');
  const pctText=x=>x===null?'غير متاح':(x.pct>0?'+':'')+fmt(x.pct)+'%';
- const detail=tr('المحلي','Local')+': '+pctText(localTrend)+' · '+tr('العالمي','Global')+': '+pctText(globalTrend)+' · USD/EGP: '+pctText(fxTrend);
- $('recommendationMeta').textContent=tr('آخر تحديث عالمي: ','Global updated: ')+(market?.updated_at?new Date(market.updated_at).toLocaleString(lang==='ar'?'ar-EG':'en-GB'):'—')+' · '+tr('السوق المحلي: ','Local market: ')+(gold?.observedAt?new Date(gold.observedAt).toLocaleString(lang==='ar'?'ar-EG':'en-GB'):'—')+' · '+detail;
+ $('localTrendValue').textContent=localTrend?pctText(localTrend):'غير متاح';
+ $('globalTrendValue').textContent=globalTrend?pctText(globalTrend):'غير متاح';
+ $('fxTrendValue').textContent=fxTrend?pctText(fxTrend):'غير متاح';
+ $('localTrendNote').textContent=localTrend?'التغير في آخر '+localTrend.days+' قراءات متاحة':'لا توجد بيانات تاريخية كافية';
+ $('globalTrendNote').textContent=globalTrend?'التغير في آخر '+globalTrend.days+' قراءات متاحة':'سجل الأونصة غير متاح حاليًا';
+ $('fxTrendNote').textContent=fxTrend?'التغير في آخر '+fxTrend.days+' قراءات متاحة':'لا توجد بيانات تاريخية كافية';
+ $('recommendationMeta').textContent='تحديث السعر العالمي: '+(market?.updated_at?new Date(market.updated_at).toLocaleTimeString('ar-EG'):'غير معروف')+' — تحديث السوق المحلي: '+(gold?.observedAt?new Date(gold.observedAt).toLocaleTimeString('ar-EG'):'غير معروف');
  if(!fresh||!localFresh||!localPrice||!localTrend||!globalTrend||!fxTrend||localTrend.count<5||fxTrend.count<3)return;
  let label,reason,cls;
  const g=globalTrend.pct,l=localTrend.pct,x=fxTrend.pct;
